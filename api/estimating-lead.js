@@ -179,8 +179,10 @@ async function sendMetaLead(f, leadId, req) {
     custom_data: { content_name: f.trade === 'HVAC' ? 'HVAC estimating enquiry' : 'Estimating enquiry',
       content_category: 'estimating', trade: f.trade } }] };
   if (process.env.META_TEST_EVENT_CODE) body.test_event_code = process.env.META_TEST_EVENT_CODE;
-  const r = await fetch(`https://graph.facebook.com/${process.env.META_GRAPH_VERSION || 'v23.0'}/${PIXEL_ID}/events` +
-    `?access_token=${encodeURIComponent(token)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  // Token in the Authorization header, not the URL, so it can't end up in a logged request URL
+  // (checked 2 Dec 2026: Graph reads it from the header and answers 190 for a bad one)
+  const r = await fetch(`https://graph.facebook.com/${process.env.META_GRAPH_VERSION || 'v23.0'}/${PIXEL_ID}/events`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error(`Meta CAPI ${r.status}: ${await r.text()}`);
   return 'sent';

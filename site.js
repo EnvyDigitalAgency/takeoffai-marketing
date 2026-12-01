@@ -55,7 +55,31 @@
   }
 
   // Meta Pixel: count clicks through to the app sign-up so ads can optimise for them
-  document.querySelectorAll('a[href*="app.takeoffai.com.au/signup"]').forEach(function (a) {
+  var SIGNUP = 'a[href*="app.takeoffai.com.au/signup"]';
+  document.querySelectorAll(SIGNUP).forEach(function (a) {
     a.addEventListener('click', function () { if (window.fbq) { try { fbq('trackCustom', 'SignupClick', { page: path }); } catch (e) {} } });
+  });
+
+  // Ad attribution through to the app: sign-up links carry this visit's UTMs and ad click IDs
+  // (from TKA.attribution(), kept 90 days by tracking.js; never contact details), so the app's pixel
+  // can build _fbc from the fbclid and its Lead / CompleteRegistration keep the ad credit.
+  // Only keys that are set and not already in the link are added. Done on load and again on
+  // press/click (delegated, so links added later are covered too). Any error leaves the link as it was.
+  var ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'gbraid', 'wbraid'];
+  function withAttribution(a) {
+    try {
+      if (!window.TKA || !TKA.attribution) return;
+      var at = TKA.attribution(), u = new URL(a.href), changed = false;
+      ATTR_KEYS.forEach(function (k) { if (at[k] && !u.searchParams.has(k)) { u.searchParams.set(k, at[k]); changed = true; } });
+      if (changed) a.href = u.toString();
+    } catch (e) {}
+  }
+  try { document.querySelectorAll(SIGNUP).forEach(withAttribution); } catch (e) {}
+  ['mousedown', 'touchstart', 'click'].forEach(function (type) {
+    try {
+      document.addEventListener(type, function (e) {
+        try { var a = e.target && e.target.closest && e.target.closest(SIGNUP); if (a) withAttribution(a); } catch (x) {}
+      }, { capture: true, passive: true });
+    } catch (e) {}
   });
 })();
