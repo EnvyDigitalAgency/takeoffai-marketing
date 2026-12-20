@@ -58,13 +58,26 @@
 .form-fine a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 .form-err{font-size:14px;color:#B42318;background:#FEF3F2;border-radius:10px;padding:10px 12px;margin-top:12px}
 .trust{margin-top:18px;display:flex;flex-direction:column;gap:14px}
-.trust [data-reviews]{display:grid;gap:12px}
-.trust [data-reviews][hidden]{display:none}
+.copy-review{display:none;margin-top:26px;max-width:520px}
+.form-review{display:grid;gap:12px}
+.form-review[hidden],.copy-review[hidden]{display:none}
+
+/* below the fold: the review screen, counts marked on the drawing */
+.see{padding:56px 0 64px}
+.see-grid{display:grid;grid-template-columns:1fr;gap:26px;max-width:1000px;margin:0 auto;align-items:center}
+.see h2{font-size:clamp(26px,5.4vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:12px}
+.see p{font-size:17px;line-height:1.55;color:var(--text);max-width:480px}
+.see .btn{margin-top:20px}
+.see-shot{width:100%;max-width:340px;margin:0 auto;border-radius:20px;overflow:hidden;background:#111;box-shadow:0 24px 60px rgba(0,0,0,.16);border:1px solid var(--line)}
+.see-shot video,.see-shot img{display:block;width:100%;height:auto}
+@media(min-width:900px){.see{padding:88px 0 96px}.see-grid{grid-template-columns:1fr 360px;gap:64px}}
 @media(min-width:900px){
   .opt{padding:64px 0 88px}
   .opt-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
   .opt .lead{font-size:19px}
   .opt-points{display:flex}
+  .copy-review:not([hidden]){display:block}
+  .form-review{display:none}
   .opt-card{padding:30px 28px 26px}
 }
 
@@ -87,13 +100,15 @@
   <div class="container">
     <div class="opt-grid">
       <div class="opt-copy">
-        <h1 class="h1">Finish commercial electrical <span style="white-space:nowrap">take-offs</span> in minutes, not nights.</h1>
+        <h1 class="h1">Finish electrical <span style="white-space:nowrap">take-offs</span> in minutes, not nights.</h1>
         <p class="lead">Count lights, power, circuits, and legends straight off your PDF drawings &mdash; every item marked on the plan.</p>
         <ul class="opt-points">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Upload the drawing set as a PDF. No setup, no training course.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Every count is marked on the plan, so you can check it before it goes in a quote.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Export the quantities to Excel, CSV or PDF.</span></li>
         </ul>
+        <!-- Ben's review goes here on desktop, beside the form (from reviews.js; hidden until it has a real review) -->
+        <div class="copy-review" data-reviews="1" hidden></div>
       </div>
 
       <div>
@@ -119,8 +134,27 @@
         </div>
         <div class="trust">
           <p class="stat-line"><b>2,000+</b> hours of estimating time saved for Australian sparkies</p>
-          <div data-reviews="1" hidden></div>
+          <div class="form-review" data-reviews="1" hidden></div>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Below the fold: proof it is real software. Swap the <video> for an <img> of a marked-up plan if you'd
+     rather a still: <img src="/assets/your-screenshot.jpg" width="900" height="1600" alt="..." loading="lazy"> -->
+<section class="see">
+  <div class="container">
+    <div class="see-grid">
+      <div>
+        <h2>Every count is marked on your drawing.</h2>
+        <p>Lights, power points and switches are counted sheet by sheet and marked where they sit on the plan. Check it, fix anything it got wrong, then export.</p>
+        <a href="#opt-form" class="btn btn-dark btn-lg" id="see-cta">Watch the 2-minute demo</a>
+      </div>
+      <div class="see-shot">
+        <video autoplay muted loop playsinline preload="none" poster="/assets/review-loop.jpg" width="900" height="1600" aria-label="The TakeoffAI review screen: symbols counted and marked on a drawing, then the sheet confirmed and exported">
+          <source src="/assets/review-loop.mp4" type="video/mp4">
+        </video>
       </div>
     </div>
   </div>
@@ -143,6 +177,12 @@
 (function () {
   var form = document.getElementById('opt-form'), btn = document.getElementById('opt-submit'), err = document.getElementById('opt-err');
   var LABEL = btn.textContent;
+  // "Watch the 2-minute demo" further down: back up to the form
+  document.getElementById('see-cta').addEventListener('click', function (e) {
+    e.preventDefault();
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { try { document.getElementById('f-name').focus({ preventScroll: true }); } catch (x) {} }, 450);
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     err.hidden = true;
