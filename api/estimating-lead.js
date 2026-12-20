@@ -13,6 +13,8 @@
 //
 // Vercel env vars: GOOGLE_SA_EMAIL, GOOGLE_SA_PRIVATE_KEY, CRM_SHEET_ID,
 // RESEND_API_KEY, LEAD_NOTIFY_EMAIL (defaults to info@takeoffai.com.au).
+// Optional SLACK_WEBHOOK_URL: a new estimating lead is also posted to Slack with its ad source
+// (skipped until it is set).
 // Meta Conversions API (job form only; skipped until the token is set): META_CAPI_TOKEN,
 // optional META_TEST_EVENT_CODE (set on Preview only, so test leads land in Events Manager → Test events),
 // optional META_PIXEL_ID (default the site pixel) and META_GRAPH_VERSION.
@@ -25,13 +27,15 @@ const TERMS_VERSION = 'v1';
 const LIMITS = { name: 100, company: 150, phone: 40, email: 200, job_type: 20, job_size: 40, deadline: 20,
   plans_link: 1000, quoting_software: 150, notes: 3000, source_page: 200, utm_source: 100,
   utm_medium: 100, utm_campaign: 150, utm_content: 150, referrer: 500, utm_term: 200, gclid: 300,
-  gbraid: 300, wbraid: 300, fbclid: 300, how_heard: 60, trade: 20, event_id: 80, fbp: 200, fbc: 400 };
+  gbraid: 300, wbraid: 300, fbclid: 300, how_heard: 60, trade: 20, event_id: 80, fbp: 200, fbc: 400,
+  landing_page: 500, first_touch: 300 };
 
 // Ad-tracking columns on the Leads tab. Found by header name, never by position: A–L belong to the
 // Meta sync and M–X to Grokbot, so any header missing here is added after the last used column.
 const EXTRA_COLS = [['UTM source', 'utm_source'], ['UTM medium', 'utm_medium'], ['UTM campaign', 'utm_campaign'],
   ['UTM term', 'utm_term'], ['UTM content', 'utm_content'], ['gclid', 'gclid'], ['gbraid', 'gbraid'],
-  ['wbraid', 'wbraid'], ['fbclid', 'fbclid'], ['How heard', 'how_heard'], ['Trade', 'trade']];
+  ['wbraid', 'wbraid'], ['fbclid', 'fbclid'], ['How heard', 'how_heard'], ['Trade', 'trade'],
+  ['Landing page', 'landing_page'], ['Referrer', 'referrer'], ['First touch', 'first_touch']];
 const PIXEL_ID = process.env.META_PIXEL_ID || '1881764475868036';
 
 function clean(body) {
@@ -307,6 +311,34 @@ function sourceOf(f) {
 }
 const adClickOf = (f) => [f.gclid && 'Google (gclid)', (f.gbraid || f.wbraid) && 'Google (iOS)', f.fbclid && 'Meta (fbclid)'].filter(Boolean).join(', ');
 
+// Where the lead came from, as [label, value] rows: Source / Campaign / Ad / click ID, then the first
+// page they landed on, the outside site that sent them and their first touch. Always has a Source row,
+// so a lead with nothing recorded says so instead of showing a blank.
+function attributionOf(f) {
+  const source = [f.utm_source, f.utm_medium].filter(Boolean).join(' / ') ||
+    (f.gclid || f.gbraid || f.wbraid ? 'Google Ads (click ID, no UTMs)' : f.fbclid ? 'Meta (click ID, no UTMs)' : '');
+  return [['Ad source', source || 'Not recorded (direct or untagged visit)'], ['Campaign', f.utm_campaign],
+    ['Ad', [f.utm_content, f.utm_term].filter(Boolean).join(' / ')], ['gclid', f.gclid],
+    ['gbraid / wbraid', f.gbraid || f.wbraid], ['fbclid', f.fbclid], ['Landing page', f.landing_page],
+    ['Referrer', f.referrer], ['First touch', f.first_touch], ['How they heard', f.how_heard]].filter(([, v]) => v);
+}
+
+// Slack alert for a new estimating lead (optional: skipped until SLACK_WEBHOOK_URL is set)
+async function sendSlack(f, leadId, headline) {
+  const url = process.env.SLACK_WEBHOOK_URL;
+  if (!url) return 'skipped (no SLACK_WEBHOOK_URL)';
+  // Slack reads <, > and & as markup: escape them so form text can't make links or mentions
+  const safe = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const rows = [['Name', f.name], ['Company', f.company], ['Phone', f.phone], ['Email', f.email],
+    ['Job', [f.trade, f.job_type, f.job_size].filter(Boolean).join(' · ')]].filter(([, v]) => v)
+    .concat(attributionOf(f), [['Lead ID', leadId]]);
+  const text = `📐 *${safe(headline)}*\n` + rows.map(([k, v]) => `${k}: ${safe(v)}`).join('\n');
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }), signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error(`Slack ${r.status}: ${await r.text()}`);
+  return 'sent';
+}
+
 // The signed code step 1 hands back: it lets step 2 update that one Leads row and nothing else.
 // Keyed off a server-only secret (STEP2_SECRET if set, otherwise derived from the service-account key).
 const STEP2_DAYS = 7;
@@ -338,12 +370,13 @@ async function handleEnquiry(body, req, res) {
     source && `Source: ${source}`, adClick && `Ad click: ${adClick}`].filter(Boolean).join(' | ');
   const lines = [['Name', f.name], ['Phone', f.phone], ['Email', f.email], ['Trade', f.trade], ['Job type', f.job_type],
     ['Job details', 'Not sent yet. If they don\'t follow up with the plans, give them a call.'],
-    ['Source', source], ['Ad click', adClick], ['Lead ID', leadId]];
+    ['Source', source], ['Ad click', adClick], ...attributionOf(f), ['Lead ID', leadId]];
   const subject = `${f.trade === 'HVAC' ? 'HVAC estimating job' : 'Estimating job'}: ${f.name} (${f.job_type}, details to follow)`;
-  const [crm, mail, meta] = await Promise.allSettled([addToCrm(f, leadId, notes, DFY_STAGE),
+  const [crm, mail, meta, slack] = await Promise.allSettled([addToCrm(f, leadId, notes, DFY_STAGE),
     sendEmail(f.email, subject, lines, 'Promised: price and turnaround confirmed the same business day. ' +
       'The lead is in the CRM sheet with Source = Estimating page and Stage = ' + DFY_STAGE + '.'),
-    sendMetaLead(f, leadId, req)]);
+    sendMetaLead(f, leadId, req), sendSlack(f, leadId, `New ${f.trade === 'HVAC' ? 'HVAC ' : ''}estimating lead`)]);
+  if (slack.status === 'rejected') console.error('Slack alert failed', leadId, slack.reason);
   if (crm.status === 'rejected') console.error('CRM append failed', leadId, crm.reason);
   if (mail.status === 'rejected') console.error('Lead email failed', leadId, mail.reason);
   if (meta.status === 'rejected') console.error('Meta CAPI failed', leadId, meta.reason);
@@ -448,10 +481,12 @@ module.exports = async (req, res) => {
     ['Trade', f.trade], ['Job type', f.job_type], ['Job size', f.job_size],
     ['Tender deadline', f.deadline ? formatDeadline(f.deadline) : 'Not given'],
     ['Plans', f.plans_link || 'No link. They may email the plans, or want a call.'], ['Quotes in', f.quoting_software],
-    ['Notes', f.notes], ['Source', source], ['Ad click', adClick], ['How they heard', f.how_heard], ['Lead ID', leadId],
+    ['Notes', f.notes], ['Source', source], ['Ad click', adClick], ...attributionOf(f), ['Lead ID', leadId],
     ['Terms agreed', terms.agreed], ['Terms version', terms.version], ['Agreed at', terms.at]];
 
-  const [crm, mail, meta] = await Promise.allSettled([addToCrm(f, leadId, notes), emailLead(f, lines), sendMetaLead(f, leadId, req)]);
+  const [crm, mail, meta, slack] = await Promise.allSettled([addToCrm(f, leadId, notes), emailLead(f, lines), sendMetaLead(f, leadId, req),
+    sendSlack(f, leadId, `New ${f.trade === 'HVAC' ? 'HVAC ' : ''}estimating lead`)]);
+  if (slack.status === 'rejected') console.error('Slack alert failed', leadId, slack.reason);
   if (crm.status === 'rejected') console.error('CRM append failed', leadId, crm.reason);
   if (mail.status === 'rejected') console.error('Lead email failed', leadId, mail.reason);
   // The ad event never decides whether the lead was saved

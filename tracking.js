@@ -1,7 +1,10 @@
 /* Ad tracking, loaded on every page (in <head>, before the page's own scripts).
  *
  * 1. Attribution: UTMs and ad click IDs from the landing URL are kept for 90 days, so a lead who
- *    lands on one page and fills a form on another still carries them. Read with TKA.attribution().
+ *    lands on one page and fills a form on another still carries them. Read with TKA.attribution()
+ *    (last touch: the latest ad click). The first visit's landing page, outside referrer and ad
+ *    tags are kept too and never overwritten: TKA.firstTouch(). TKA.formFields() is everything a
+ *    lead form should send.
  * 2. Google tag: stays switched OFF until GOOGLE_TAG_ID is set below. Conversion actions fire only
  *    when their send_to value is filled in too. Enhanced conversions: TKA.conversion() takes the
  *    plain email/phone and gtag hashes them (SHA-256) before they leave the browser.
@@ -20,24 +23,57 @@
 
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
     'gclid', 'gbraid', 'wbraid', 'fbclid'];
-  var STORE = 'tka_attr', MAX_AGE = 90 * 24 * 3600 * 1000;
+  var STORE = 'tka_attr', FIRST = 'tka_first', MAX_AGE = 90 * 24 * 3600 * 1000;
 
-  function read() {
+  function read(key) {
     try {
-      var a = JSON.parse(localStorage.getItem(STORE) || 'null');
+      var a = JSON.parse(localStorage.getItem(key || STORE) || 'null');
       if (a && a.ts && Date.now() - a.ts < MAX_AGE) return a;
     } catch (e) {}
     return null;
   }
 
-  // Capture: an ad click (any UTM or click ID in the URL) replaces whatever was stored before
-  var attr = read();
+  // Where the visitor came from: the outside site that sent them (never our own pages), and the
+  // page URL with any contact details taken out (our own links can carry ?name=&email=)
+  function outsideReferrer() {
+    try {
+      if (!document.referrer) return '';
+      var h = new URL(document.referrer).hostname;
+      if (h === 'takeoffai.com.au' || /\.takeoffai\.com\.au$/.test(h)) return '';
+      return document.referrer.slice(0, 500);
+    } catch (e) { return ''; }
+  }
+  function pageUrl() {
+    try {
+      var u = new URL(location.href);
+      ['name', 'email', 'phone', 'business', 'company'].forEach(function (k) { u.searchParams.delete(k); });
+      return u.toString().slice(0, 500);
+    } catch (e) { return location.pathname; }
+  }
+
+  // Capture. Last touch (tka_attr): an ad click (any UTM or click ID in the URL) replaces whatever
+  // was stored before. First touch (tka_first): written once, on the first page of the first visit,
+  // and kept as it is for the same 90 days whatever arrives later.
+  var attr = read(), first = read(FIRST);
   try {
     var q = new URLSearchParams(location.search), found = {}, any = false;
     KEYS.forEach(function (k) { var v = (q.get(k) || '').trim(); if (v) { found[k] = v.slice(0, 300); any = true; } });
+    if (!first) {
+      first = { ts: Date.now(), landing_page: pageUrl(), referrer: outsideReferrer() };
+      if (any) KEYS.forEach(function (k) { if (found[k]) first[k] = found[k]; });
+      else if (attr) {
+        // A visitor from before first touch was kept: their stored ad click is the earliest we know
+        KEYS.forEach(function (k) { if (attr[k]) first[k] = attr[k]; });
+        first.ts = attr.ts;
+        if (attr.landing) first.landing_page = location.origin + attr.landing;
+      }
+      try { localStorage.setItem(FIRST, JSON.stringify(first)); } catch (e) {}
+    }
     if (any) {
       found.ts = Date.now();
       found.landing = location.pathname;
+      found.landing_page = pageUrl();
+      found.referrer = outsideReferrer();
       attr = found;
       try { localStorage.setItem(STORE, JSON.stringify(found)); } catch (e) {}
     }
@@ -45,10 +81,32 @@
 
   var TKA = window.TKA = {};
 
-  // { utm_source, ..., gclid, gbraid, wbraid, fbclid, landing } — only the keys that were set
+  // Last touch: { utm_source, ..., gclid, gbraid, wbraid, fbclid, landing, landing_page, referrer } — only the keys that were set
   TKA.attribution = function () {
     var out = {};
-    if (attr) KEYS.concat(['landing']).forEach(function (k) { if (attr[k]) out[k] = attr[k]; });
+    if (attr) KEYS.concat(['landing', 'landing_page', 'referrer']).forEach(function (k) { if (attr[k]) out[k] = attr[k]; });
+    return out;
+  };
+
+  // The first visit: { landing_page, referrer, ts, and any UTMs / click IDs it arrived with }
+  TKA.firstTouch = function () {
+    var out = {};
+    if (first) KEYS.concat(['landing_page', 'referrer', 'ts']).forEach(function (k) { if (first[k]) out[k] = first[k]; });
+    return out;
+  };
+
+  // Everything a lead form sends: last-touch UTMs and click IDs, the first page ever visited, the
+  // outside site that sent them, and a one-line first touch ("google / cpc / brand · gclid")
+  TKA.formFields = function () {
+    var a = TKA.attribution(), f = TKA.firstTouch(), out = {};
+    KEYS.forEach(function (k) { if (a[k]) out[k] = a[k]; });
+    out.landing_page = f.landing_page || a.landing_page || '';
+    out.referrer = f.referrer || a.referrer || '';
+    var click = f.gclid ? 'gclid' : (f.gbraid || f.wbraid) ? 'Google iOS click' : f.fbclid ? 'fbclid' : '';
+    var tags = [f.utm_source, f.utm_medium, f.utm_campaign].filter(Boolean).join(' / ');
+    var ref = '';
+    try { if (f.referrer) ref = 'from ' + new URL(f.referrer).hostname; } catch (e) {}
+    out.first_touch = [tags, click, !tags && !click ? (ref || 'direct') : ''].filter(Boolean).join(' · ');
     return out;
   };
 

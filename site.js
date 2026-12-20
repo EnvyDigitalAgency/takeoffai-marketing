@@ -71,6 +71,10 @@
       if (!window.TKA || !TKA.attribution) return;
       var at = TKA.attribution(), u = new URL(a.href), changed = false;
       ATTR_KEYS.forEach(function (k) { if (at[k] && !u.searchParams.has(k)) { u.searchParams.set(k, at[k]); changed = true; } });
+      // First landing page and the outside site that sent them (contact details already stripped
+      // by tracking.js), so the app's trial form can record them too
+      var ff = TKA.formFields ? TKA.formFields() : {};
+      ['landing_page', 'referrer'].forEach(function (k) { if (ff[k] && !u.searchParams.has(k)) { u.searchParams.set(k, ff[k]); changed = true; } });
       if (changed) a.href = u.toString();
     } catch (e) {}
   }
