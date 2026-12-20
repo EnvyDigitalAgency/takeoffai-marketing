@@ -3,6 +3,8 @@
   "routes": [
     { "src": "/how-it-works", "dest": "/how-it-works.html" },
     { "src": "/product", "dest": "/product.html" },
+    { "src": "/sparkies", "dest": "/sparkies.html" },
+    { "src": "/sparkies/demo", "dest": "/sparkies-demo.html" },
     { "src": "/estimating", "dest": "/estimating.html" },
     { "src": "/estimating/setup", "dest": "/estimating-setup.html" },
     { "src": "/estimating/thanks", "dest": "/estimating-thanks.html" },

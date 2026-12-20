@@ -9,6 +9,9 @@
 //   the old page and for any page still using it.
 // - Client setup on /estimating/setup (form = "setup"): adds a row to the "Client setup" tab
 //   (created on first use), notes it on the client's Leads row if their email matches, and emails info@.
+// - Software opt-in on /sparkies (form = "software": name, email, phone, work type): a Leads row with
+//   Source = "Sparkies page" and Lead ID web-sw-..., an info@ email, the Slack alert and the Meta
+//   Conversions API Lead (content_category "software"). No terms box: it is only a contact enquiry.
 // No dependencies: the service-account JWT is signed with node:crypto.
 //
 // Vercel env vars: GOOGLE_SA_EMAIL, GOOGLE_SA_PRIVATE_KEY, CRM_SHEET_ID,
@@ -28,7 +31,7 @@ const LIMITS = { name: 100, company: 150, phone: 40, email: 200, job_type: 20, j
   plans_link: 1000, quoting_software: 150, notes: 3000, source_page: 200, utm_source: 100,
   utm_medium: 100, utm_campaign: 150, utm_content: 150, referrer: 500, utm_term: 200, gclid: 300,
   gbraid: 300, wbraid: 300, fbclid: 300, how_heard: 60, trade: 20, event_id: 80, fbp: 200, fbc: 400,
-  landing_page: 500, first_touch: 300 };
+  landing_page: 500, first_touch: 300, work_type: 20 };
 
 // Ad-tracking columns on the Leads tab. Found by header name, never by position: A–L belong to the
 // Meta sync and M–X to Grokbot, so any header missing here is added after the last used column.
@@ -104,7 +107,7 @@ async function sheets() {
     auth: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } };
 }
 
-async function addToCrm(f, leadId, notes, stage = 'New') {
+async function addToCrm(f, leadId, notes, stage = 'New', source = 'Estimating page') {
   const { api, auth } = await sheets();
   // Write at an explicit row, as tools/sync_leads_to_crm_sheet.py does: column A is hidden,
   // so the Sheets "append" API guesses the table starts at B and shifts the row right.
@@ -121,7 +124,7 @@ async function addToCrm(f, leadId, notes, stage = 'New') {
   // Auto Email = manual_contact: Grokbot's 8:05am cold emails pick rows by Stage and skip only
   // manual_contact, and estimating leads must never get the software emails (Jonah, 30 Oct 2026).
   const row = ["'" + leadId, melbourneNow(), cell(f.name), cell(f.email), f.phone ? "'" + f.phone : '',
-    'Estimating page', cell(f.company), 'manual_contact', stage, cell(notes)];
+    source, cell(f.company), 'manual_contact', stage, cell(notes)];
   const r = await fetch(`${api}/values:batchUpdate`, { method: 'POST', headers: auth, body: JSON.stringify({
     valueInputOption: 'USER_ENTERED', data: [{ range: `Leads!A${next}:J${next}`, values: [row] }, ...extra] }) });
   if (!r.ok) throw new Error(`Sheets write ${r.status}: ${await r.text()}`);
@@ -162,7 +165,7 @@ function phoneDigits(p) {
   return d;
 }
 
-async function sendMetaLead(f, leadId, req) {
+async function sendMetaLead(f, leadId, req, custom) {
   const token = process.env.META_CAPI_TOKEN;
   if (!token) return 'skipped (no META_CAPI_TOKEN)';
   const names = f.name.toLowerCase().split(/\s+/).filter(Boolean);
@@ -176,11 +179,11 @@ async function sendMetaLead(f, leadId, req) {
   if (req.headers['user-agent']) ud.client_user_agent = String(req.headers['user-agent']);
   if (f.fbp) ud.fbp = f.fbp;
   if (f.fbc) ud.fbc = f.fbc;
-  const path = /^\/[\w\/-]*$/.test(f.source_page) ? f.source_page : '/estimating';
+  const path = /^\/[\w\/-]*$/.test(f.source_page) ? f.source_page : (custom ? custom.path : '/estimating');
   const body = { data: [{ event_name: 'Lead', event_time: Math.floor(Date.now() / 1000), action_source: 'website',
     event_id: /^[\w.-]{6,80}$/.test(f.event_id) ? f.event_id : leadId,
     event_source_url: 'https://www.takeoffai.com.au' + path, user_data: ud,
-    custom_data: { content_name: f.trade === 'HVAC' ? 'HVAC estimating enquiry' : 'Estimating enquiry',
+    custom_data: custom ? custom.data : { content_name: f.trade === 'HVAC' ? 'HVAC estimating enquiry' : 'Estimating enquiry',
       content_category: 'estimating', trade: f.trade } }] };
   if (process.env.META_TEST_EVENT_CODE) body.test_event_code = process.env.META_TEST_EVENT_CODE;
   // Token in the Authorization header, not the URL, so it can't end up in a logged request URL
@@ -330,7 +333,7 @@ async function sendSlack(f, leadId, headline) {
   // Slack reads <, > and & as markup: escape them so form text can't make links or mentions
   const safe = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const rows = [['Name', f.name], ['Company', f.company], ['Phone', f.phone], ['Email', f.email],
-    ['Job', [f.trade, f.job_type, f.job_size].filter(Boolean).join(' · ')]].filter(([, v]) => v)
+    ['Job', [f.trade, f.job_type, f.job_size].filter(Boolean).join(' · ')], ['Work type', f.work_type]].filter(([, v]) => v)
     .concat(attributionOf(f), [['Lead ID', leadId]]);
   const text = `📐 *${safe(headline)}*\n` + rows.map(([k, v]) => `${k}: ${safe(v)}`).join('\n');
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -382,6 +385,35 @@ async function handleEnquiry(body, req, res) {
   if (meta.status === 'rejected') console.error('Meta CAPI failed', leadId, meta.reason);
   if (crm.status === 'rejected' && mail.status === 'rejected') return res.status(502).json({ ok: false, error: 'Could not save the enquiry.' });
   return res.status(200).json({ ok: true, lead_id: leadId, token: signLead(leadId) });
+}
+
+// ---- /sparkies: software opt-in (the ad funnel). One step, then the browser goes to /sparkies/demo ----
+const SOFTWARE_STAGE = 'New – Sparkies';
+async function handleSoftware(body, req, res) {
+  const f = clean(body);
+  if (!validContact(f)) return res.status(400).json({ ok: false, error: 'Name, phone and a valid email are needed.' });
+  f.work_type = ['Commercial', 'Residential', 'Both'].includes(f.work_type) ? f.work_type : '';
+  f.trade = ''; // the Trade column is for estimating jobs
+  if (!/^\/[\w\/-]*$/.test(f.source_page)) f.source_page = '/sparkies';
+  const leadId = 'web-sw-' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex');
+  const source = sourceOf(f), adClick = adClickOf(f);
+  const notes = [`Software opt-in${f.work_type ? ` · ${f.work_type}` : ''}, sent to the demo page`,
+    source && `Source: ${source}`, adClick && `Ad click: ${adClick}`].filter(Boolean).join(' | ');
+  const lines = [['Name', f.name], ['Phone', f.phone], ['Email', f.email], ['Work type', f.work_type],
+    ['Source', source], ['Ad click', adClick], ...attributionOf(f), ['Lead ID', leadId]];
+  const [crm, mail, meta, slack] = await Promise.allSettled([addToCrm(f, leadId, notes, SOFTWARE_STAGE, 'Sparkies page'),
+    sendEmail(f.email, `Software lead: ${f.name}${f.work_type ? ` (${f.work_type})` : ''}`, lines,
+      'They opted in on ' + f.source_page + ' and were sent to the demo and free-credits page. ' +
+      'The lead is in the CRM sheet with Source = Sparkies page and Stage = ' + SOFTWARE_STAGE + '.'),
+    sendMetaLead(f, leadId, req, { path: '/sparkies', data: { content_name: 'Software demo opt-in', content_category: 'software',
+      work_type: f.work_type } }),
+    sendSlack(f, leadId, 'New software lead (sparkies page)')]);
+  if (crm.status === 'rejected') console.error('CRM append failed', leadId, crm.reason);
+  if (mail.status === 'rejected') console.error('Lead email failed', leadId, mail.reason);
+  if (meta.status === 'rejected') console.error('Meta CAPI failed', leadId, meta.reason);
+  if (slack.status === 'rejected') console.error('Slack alert failed', leadId, slack.reason);
+  if (crm.status === 'rejected' && mail.status === 'rejected') return res.status(502).json({ ok: false, error: 'Could not save your details.' });
+  return res.status(200).json({ ok: true, lead_id: leadId });
 }
 
 // Step 2: add the job details to the step 1 row (found by Lead ID in column A, never by position)
@@ -456,6 +488,7 @@ module.exports = async (req, res) => {
   if (body && body.website) return res.status(200).json({ ok: true });
   if (body && body.form === 'setup') return handleSetup(body, res);
   if (body && body.form === 'enquiry') return handleEnquiry(body, req, res);
+  if (body && body.form === 'software') return handleSoftware(body, req, res);
   if (body && body.form === 'details') return handleDetails(body, res);
 
   const f = clean(body), terms = termsOf(body);

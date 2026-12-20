@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrical take-offs in minutes, not nights | TakeoffAI</title>
+<meta name="description" content="Count lights, power, circuits and legends straight off your PDF drawings, with every item marked on the plan. Watch the 2-minute demo and claim free credits.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css?v=20261030">
+<script src="/tracking.js?v=20261220"></script>
+<script src="/pixel.js" async></script>
+<style>
+/* ---- ad funnel page: no main nav, one job ---- */
+.mini-nav .nav-inner{justify-content:space-between}
+.mini-nav .nav-hint{font-size:14px;color:var(--muted);font-weight:500}
+@media(max-width:560px){.mini-nav .nav-hint{display:none}}
+.slim-footer{padding:36px 0;border-top:1px solid var(--line)}
+.slim-footer .row{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;font-size:14px;color:var(--faint)}
+.slim-footer .row a{color:var(--muted)}
+.slim-footer .links{display:flex;gap:18px;flex-wrap:wrap}
+
+/* reviews (filled from reviews.js; hidden until there is a real one) */
+.rv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;margin:0;text-align:left}
+.rv-stars{color:#F5A623;font-size:17px;letter-spacing:2px}
+.rv blockquote{font-size:16px;line-height:1.55;color:var(--text);margin:8px 0 12px}
+.rv figcaption{font-size:14px;color:var(--muted)}
+.rv figcaption b{display:block;color:var(--ink);font-size:15px}
+.stat-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:16px;color:var(--text);line-height:1.4}
+.stat-line b{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--orange)}
+
+.opt{background:var(--band);padding:28px 0 56px}
+.opt-grid{display:grid;grid-template-columns:1fr;gap:24px;max-width:1080px;margin:0 auto}
+.opt .h1{font-size:clamp(32px,7.6vw,58px);line-height:1.04;margin-bottom:14px}
+.opt .lead{font-size:17px;max-width:540px}
+.opt-points{list-style:none;margin:18px 0 0;display:none;flex-direction:column;gap:10px;font-size:16px;color:var(--text)}
+.opt-points li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.opt-points svg{width:20px;height:20px;color:var(--orange);margin-top:2px}
+.opt-card{background:#fff;border-radius:var(--r);padding:22px 20px 20px;box-shadow:var(--shadow-card)}
+.opt-card h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:4px}
+.opt-card .sub{font-size:15px;color:var(--muted);margin-bottom:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label,.field .lbl{font-size:14px;font-weight:600;color:var(--ink)}
+.field input{font-family:var(--font);font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;min-height:50px}
+.field input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,97,26,.15)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;border:0}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:50px;border:1px solid var(--line);border-radius:12px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;padding:0 6px}
+.seg input:checked+label{border-color:var(--orange);background:var(--orange-tint);color:var(--orange-hover)}
+.seg input:focus-visible+label{box-shadow:0 0 0 3px rgba(232,97,26,.25)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.opt-card .btn{width:100%;margin-top:6px;white-space:normal;line-height:1.25;text-align:center;justify-content:center}
+.form-fine{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+.form-fine a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.form-err{font-size:14px;color:#B42318;background:#FEF3F2;border-radius:10px;padding:10px 12px;margin-top:12px}
+.trust{margin-top:18px;display:flex;flex-direction:column;gap:14px}
+.trust [data-reviews]{display:grid;gap:12px}
+.trust [data-reviews][hidden]{display:none}
+@media(min-width:900px){
+  .opt{padding:64px 0 88px}
+  .opt-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:start}
+  .opt .lead{font-size:19px}
+  .opt-points{display:flex}
+  .opt-card{padding:30px 28px 26px}
+}
+
+</style>
+</head>
+<body>
+<nav class="site-nav mini-nav" id="nav">
+  <div class="container nav-inner">
+    <a class="nav-logo" href="/" aria-label="TakeoffAI home">
+      <span class="nav-logo-icon"><span class="corner-tl"></span><span class="corner-br"></span></span>
+      <span class="nav-logo-text">takeoff<span>.ai</span></span>
+    </a>
+    <div class="nav-right">
+      <span class="nav-hint">Electrical take-off software, built in Melbourne</span>
+    </div>
+  </div>
+</nav>
+<main>
+<section class="opt">
+  <div class="container">
+    <div class="opt-grid">
+      <div class="opt-copy">
+        <h1 class="h1">Finish commercial electrical <span style="white-space:nowrap">take-offs</span> in minutes, not nights.</h1>
+        <p class="lead">Count lights, power, circuits, and legends straight off your PDF drawings &mdash; every item marked on the plan.</p>
+        <ul class="opt-points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Upload the drawing set as a PDF. No setup, no training course.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Every count is marked on the plan, so you can check it before it goes in a quote.</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Export the quantities to Excel, CSV or PDF.</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="opt-card">
+          <form id="opt-form" novalidate>
+            <h2>See it on a real plan</h2>
+            <p class="sub">Two-minute demo, then free credits to try it on your own drawings.</p>
+            <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+            <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+            <div class="field"><span class="lbl" id="l-work">Work type</span>
+              <div class="seg" role="radiogroup" aria-labelledby="l-work">
+                <input type="radio" name="work_type" id="w-com" value="Commercial" checked><label for="w-com">Commercial</label>
+                <input type="radio" name="work_type" id="w-res" value="Residential"><label for="w-res">Residential</label>
+                <input type="radio" name="work_type" id="w-both" value="Both"><label for="w-both">Both</label>
+              </div>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+            <button type="submit" class="btn btn-primary btn-lg" id="opt-submit">Watch the 2-Min Demo + Claim Free Credits</button>
+            <p class="form-err" id="opt-err" role="alert" hidden>That didn't send. Please try again, or email <a href="mailto:info@takeoffai.com.au">info@takeoffai.com.au</a>.</p>
+            <p class="form-fine">No card needed. We only contact you about TakeoffAI. <a href="/privacy">Privacy policy</a></p>
+          </form>
+        </div>
+        <div class="trust">
+          <p class="stat-line"><b>2,000+</b> hours of estimating time saved for Australian sparkies</p>
+          <div data-reviews="1" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="slim-footer">
+  <div class="container row">
+    <span>&copy; 2026 TakeoffAI &middot; ABN 97 395 522 316</span>
+    <div class="links">
+      <a href="mailto:info@takeoffai.com.au">info@takeoffai.com.au</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </div>
+  </div>
+</footer>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1881764475868036&ev=PageView&noscript=1" alt=""></noscript>
+<script src="/site.js?v=20261219"></script>
+<script src="/reviews.js?v=20261220"></script>
+<script>
+(function () {
+  var form = document.getElementById('opt-form'), btn = document.getElementById('opt-submit'), err = document.getElementById('opt-err');
+  var LABEL = btn.textContent;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.hidden = true;
+    if (!form.reportValidity()) return;
+    var data = { form: 'software', source_page: location.pathname };
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || (el.type === 'radio' && !el.checked)) return;
+      data[el.name] = el.value.trim();
+    });
+    // Ad attribution kept by tracking.js: last-touch UTMs and click IDs, first landing page, outside
+    // referrer and first touch. Falls back to this page's own URL if tracking.js did not load.
+    var ff = {};
+    try { ff = window.TKA && TKA.formFields ? TKA.formFields() : {}; } catch (x) {}
+    var q = new URLSearchParams(location.search);
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid',
+      'landing_page', 'referrer', 'first_touch'].forEach(function (k) { data[k] = ff[k] || q.get(k) || ''; });
+    data.event_id = window.TKA ? TKA.eventId('sw') : 'sw-' + Date.now().toString(36);
+    if (window.TKA) { var ids = TKA.metaIds(); data.fbp = ids.fbp; data.fbc = ids.fbc; }
+    btn.disabled = true; btn.textContent = 'Sending\u2026';
+    fetch('/api/estimating-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); return j; }); })
+      .then(function () {
+        // Hand the lead to the demo page (never in the URL). It fires Meta Lead and the Google
+        // conversion once, with the same event ID the server sent to Meta, then clears this.
+        try {
+          sessionStorage.setItem('tka_sw_lead', JSON.stringify({ event_id: data.event_id, name: data.name, email: data.email,
+            phone: data.phone, work_type: data.work_type, utm_source: data.utm_source }));
+        } catch (x) {}
+        location.href = '/sparkies/demo';
+      })
+      .catch(function () { err.hidden = false; btn.disabled = false; btn.textContent = LABEL; });
+  });
+})();
+</script>
+</body>
+</html>

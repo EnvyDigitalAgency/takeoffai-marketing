@@ -18,7 +18,8 @@
   var GOOGLE_TAG_ID = 'AW-18590661187';   // Google Ads account tag (switched on 23 Nov 2026)
   var CONVERSIONS = {                     // send_to values from Google Ads → Goals → Conversions
     estimating_enquiry: 'AW-18590661187/OVJvCOenzL0dEMP026BF', // "Estimating – enquiry submitted"
-    call_booked: 'AW-18590661187/igWACOqnzL0dEMP026BF'          // "Call booked"
+    call_booked: 'AW-18590661187/igWACOqnzL0dEMP026BF',         // "Call booked"
+    software_lead: ''                                           // /sparkies opt-in: paste its send_to here (off until then)
   };
 
   var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',

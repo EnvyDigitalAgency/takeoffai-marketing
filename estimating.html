@@ -63,7 +63,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css?v=20261030">
-<script src="/tracking.js?v=20261219"></script>
+<script src="/tracking.js?v=20261220"></script>
 <script src="/pixel.js" async></script>
 <style>
 /* ---- TakeoffAI Estimating: warm off-white leads, black for contrast ---- */
@@ -299,6 +299,20 @@
 .agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--orange);flex-shrink:0}
 .agree a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .form-fine{font-size:13.5px;color:var(--muted);margin-top:14px;text-align:center}
+/* guarantee line directly above the form buttons */
+.g-callout{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;background:var(--paper-warm);border:1px solid var(--paper-warm-2);border-radius:12px;padding:12px 14px;margin:4px 0 14px;font-size:15px;line-height:1.4;color:var(--text)}
+.g-callout svg{width:22px;height:22px;color:var(--orange);margin-top:1px}
+.g-callout b{color:var(--ink);font-weight:700}
+.g-callout a{color:var(--muted);font-size:13.5px;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+/* stat and review under the form card */
+.form-proof{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.stat-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:16px;color:var(--text);line-height:1.4}
+.stat-line b{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--orange)}
+.rv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;margin:0;text-align:left}
+.rv-stars{color:#F5A623;font-size:17px;letter-spacing:2px}
+.rv blockquote{font-size:16px;line-height:1.55;color:var(--text);margin:8px 0 12px}
+.rv figcaption{font-size:14px;color:var(--muted)}
+.rv figcaption b{display:block;color:var(--ink);font-size:15px}
 @media(max-width:900px){.job-grid{grid-template-columns:1fr;gap:32px}}
 
 /* ---- faq + final ---- */
@@ -393,6 +407,7 @@
         <input type="hidden" name="utm_term"><input type="hidden" name="gclid"><input type="hidden" name="gbraid"><input type="hidden" name="wbraid"><input type="hidden" name="fbclid">
         <input type="hidden" name="trade" value="Electrical"><input type="hidden" name="event_id"><input type="hidden" name="fbp"><input type="hidden" name="fbc">
         <p class="form-err" id="form-err" role="alert" hidden>That didn't go through. Try again, or email your details to <a href="mailto:info@takeoffai.com.au">info@takeoffai.com.au</a>.</p>
+        <p class="g-callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6l7-3z"/><polyline points="9 12 11.300 14.300 15.200 10"/></svg><span><b>Back by your agreed deadline, or it's free.</b> <a href="/estimating/terms">How the guarantee works</a></span></p>
         <button type="submit" class="btn btn-primary btn-lg" id="job-submit">Next: send your drawings &rarr;</button>
         <p class="form-fine">Plans are never shared or sold. <a href="/privacy">Privacy policy</a></p>
       </form>
@@ -418,9 +433,15 @@
         </div>
         <div class="field"><label class="agree"><input type="checkbox" name="terms_agreed" value="yes" required> <span>I agree to the <a href="/estimating/terms" target="_blank" rel="noopener">Estimating Service Terms</a></span></label><input type="hidden" name="terms_version" value="v1"></div>
         <p class="form-err" id="details-err" role="alert" hidden>That didn't go through. Try again, or email the details and plans to <a href="mailto:info@takeoffai.com.au">info@takeoffai.com.au</a>.</p>
+        <p class="g-callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6l7-3z"/><polyline points="9 12 11.300 14.300 15.200 10"/></svg><span><b>Back by your agreed deadline, or it's free.</b> <a href="/estimating/terms">How the guarantee works</a></span></p>
         <button type="submit" class="btn btn-primary btn-lg" id="details-submit">Get my tender priced &rarr;</button>
         <p class="skip">No plans handy? <a href="/estimating/thanks">Skip this and we'll call you</a>.</p>
       </form>
+    </div>
+    <!-- Proof beside the form. The review box stays hidden until reviews.js has a real review in it. -->
+    <div class="form-proof">
+      <p class="stat-line"><b>2,000+</b> hours of estimating time saved with TakeoffAI</p>
+      <div data-reviews="1" hidden></div>
     </div>
     </div>
   </div>
@@ -809,6 +830,7 @@
 </footer>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1881764475868036&ev=PageView&noscript=1" alt=""></noscript>
 <script src="/site.js?v=20261219"></script>
+<script src="/reviews.js?v=20261220"></script>
 <script>
 (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; typeof namespace === "string" ? (cal.ns[namespace] = api) && p(api, ar) : p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
 Cal("init", {origin:"https://cal.com"});
