@@ -403,7 +403,7 @@ async function handleSoftware(body, req, res) {
     ['Source', source], ['Ad click', adClick], ...attributionOf(f), ['Lead ID', leadId]];
   const [crm, mail, meta, slack] = await Promise.allSettled([addToCrm(f, leadId, notes, SOFTWARE_STAGE, 'Sparkies page'),
     sendEmail(f.email, `Software lead: ${f.name}${f.work_type ? ` (${f.work_type})` : ''}`, lines,
-      'They opted in on ' + f.source_page + ' and were sent to the demo and free-credits page. ' +
+      'They opted in on ' + f.source_page + ' and were sent to the demo page, where the offer is a 10-minute walkthrough on their own plan. ' +
       'The lead is in the CRM sheet with Source = Sparkies page and Stage = ' + SOFTWARE_STAGE + '.'),
     sendMetaLead(f, leadId, req, { path: '/sparkies', data: { content_name: 'Software demo opt-in', content_category: 'software',
       work_type: f.work_type } }),

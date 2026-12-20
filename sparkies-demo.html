@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Watch the 2-minute demo and claim your free credits | TakeoffAI</title>
-<meta name="description" content="Watch a real commercial electrical plan go from PDF to full counts in two minutes, then start a free TakeoffAI account.">
+<title>Watch the 2-minute demo, then see your own plan counted | TakeoffAI</title>
+<meta name="description" content="Watch a real commercial electrical plan go from PDF to full counts in two minutes, then book a 10-minute walkthrough on your own plan.">
 <meta name="robots" content="noindex, nofollow">
 <script>
 // The opt-in form on /sparkies hands the lead over in sessionStorage (never the URL). Read here, before
@@ -88,7 +88,6 @@
   .watch{padding:52px 0 60px}
   .offer-sec{padding:56px 0 72px}
   .offer-box{padding:36px 36px 32px}
-  .offer-btns{grid-template-columns:1fr 1fr}
   .proof-sec [data-reviews]{grid-template-columns:repeat(3,1fr)}
 }
 
@@ -124,10 +123,10 @@
 <section class="offer-sec">
   <div class="container">
     <div class="offer-box">
-      <h2>Start with 2,000 free credits.</h2>
-      <p class="sub">Enough for your first real tenders: two commercial take-offs, or four residential. No card needed.</p>
+      <h2>See your first take-off counted live.</h2>
+      <p class="sub">Send us a current PDF plan and jump on a 10-minute walkthrough. We'll run your first take-off free on the call &mdash; and if it's a fit, we'll set up your account.</p>
       <ul class="offer-list">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Upload your own PDF drawings and get the counts back in minutes.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Your own drawings, counted while you watch.</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Every item is marked on the plan, so you can check it.</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Export the quantities to Excel, CSV or PDF.</span></li>
       </ul>
@@ -139,10 +138,8 @@
         </div>
       </div>
       <div class="offer-btns">
-        <a class="btn btn-primary btn-lg" href="https://app.takeoffai.com.au/signup">Start Free Account</a>
-        <a class="btn btn-ghost btn-lg" id="book-link" href="/demo">Book a 10-Min Walkthrough</a>
+        <a class="btn btn-primary btn-lg" id="book-link" href="/demo">Book a 10-Min Walkthrough</a>
       </div>
-      <p class="offer-fine">Free credits are added when your account is set up.</p>
     </div>
   </div>
 </section>
@@ -173,7 +170,7 @@
  *                 YouTube: https://www.youtube.com/embed/<id>. An .mp4 path (e.g. /assets/demo.mp4) works too.
  *                 Empty = the dark "Video coming shortly" panel.
  * SETUP_PACK_URL  link to the free PDF (e.g. /assets/takeoffai-setup-pack.pdf). Empty = the bonus card is hidden.
- * BOOKING_URL     where "Book a 10-Min Walkthrough" goes. /demo is the existing booking page.
+ * BOOKING_URL     where "Book a 10-Min Walkthrough" (the only button) goes. /demo is the existing booking page.
  */
 var DEMO_VIDEO_URL = '';
 var SETUP_PACK_URL = '';
