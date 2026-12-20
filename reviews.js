@@ -8,6 +8,9 @@
  * A page shows the first `data-reviews="N"` of them (1 beside a form, 3 in the proof section).
  */
 window.TKA_REVIEWS = [
+  // Ben's Google review, word for word as he wrote it (supplied by Jonah, 20 Dec 2026)
+  { name: 'Ben', role: 'BDJ Electrical', source: 'Google review',
+    text: 'TakeoffAI has been an absolute game changer for our productivity and accuracy for our estimating. Jonah and the team go above and beyond the program is up to date and continuously improving.' }
 ];
 
 (function () {
