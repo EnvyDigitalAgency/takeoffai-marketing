@@ -152,7 +152,7 @@
         <a href="#opt-form" class="btn btn-dark btn-lg" id="see-cta">Watch the 2-minute demo</a>
       </div>
       <div class="see-shot">
-        <video autoplay muted loop playsinline preload="none" poster="/assets/review-loop.jpg" width="900" height="1600" aria-label="The TakeoffAI review screen: symbols counted and marked on a drawing, then the sheet confirmed and exported">
+        <video id="see-video" autoplay muted loop playsinline preload="metadata" poster="/assets/review-loop-marked.jpg" width="900" height="1600" aria-label="The TakeoffAI review screen: symbols counted and marked on a drawing, then the sheet confirmed and exported">
           <source src="/assets/review-loop.mp4" type="video/mp4">
         </video>
       </div>
@@ -177,6 +177,12 @@
 (function () {
   var form = document.getElementById('opt-form'), btn = document.getElementById('opt-submit'), err = document.getElementById('opt-err');
   var LABEL = btn.textContent;
+  // The loop's last second is a dark logo slate ("Just click"): jump back to the start before it,
+  // so this panel only ever shows the drawing. The poster is a frame with the count markers on it.
+  try {
+    var sv = document.getElementById('see-video');
+    sv.addEventListener('timeupdate', function () { if (sv.currentTime >= 6.6) sv.currentTime = 0; });
+  } catch (x) {}
   // "Watch the 2-minute demo" further down: back up to the form
   document.getElementById('see-cta').addEventListener('click', function (e) {
     e.preventDefault();
