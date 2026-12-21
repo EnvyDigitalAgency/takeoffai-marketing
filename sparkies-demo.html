@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Watch the 2-minute demo, then start with your free account | TakeoffAI</title>
-<meta name="description" content="Watch a real commercial electrical plan go from PDF to full counts in two minutes, then book a 10-minute walkthrough to get your free account set up.">
+<title>Watch the 4-minute walkthrough, then start with your free account | TakeoffAI</title>
+<meta name="description" content="Watch a real commercial electrical plan go from PDF to full counts in a 4-minute walkthrough, then book a 10-minute walkthrough to get your free account set up.">
 <meta name="robots" content="noindex, nofollow">
 <script>
 // The opt-in form on /sparkies hands the lead over in sessionStorage (never the URL). Read here, before
@@ -109,7 +109,7 @@
 <section class="watch">
   <div class="container">
     <p class="hello" id="hello" hidden></p>
-    <h1 class="h1">Watch how a real commercial electrical plan goes from PDF to full counts in 2 minutes.</h1>
+    <h1 class="h1">Watch a real commercial electrical plan go from PDF to full counts in this 4-minute walkthrough.</h1>
     <div class="video" id="video">
       <video id="demo-video" controls playsinline preload="metadata" poster="/assets/sparkies-demo.jpg" aria-label="TakeoffAI walkthrough video">
         <source src="/assets/sparkies-demo.mp4" type="video/mp4">
@@ -132,7 +132,7 @@
         <div>
           <span class="tag">Free bonus</span>
           <b>TakeoffAI Setup Pack</b>
-          <p>A short PDF to get your first take-off set up properly. <a id="bonus-link" href="#" target="_blank" rel="noopener">Download the PDF</a></p>
+          <p>Drop this 4-page blueprint straight into Grok Bot, Claude, or ChatGPT to set up AI email watches, job watches, daily debriefs, and quote packaging around TakeoffAI. <a id="bonus-link" href="#" target="_blank" rel="noopener" download="TakeoffAI_Setup_Pack.pdf">Download the PDF</a></p>
         </div>
       </div>
       <div class="offer-btns">
@@ -151,7 +151,7 @@
 </main>
 <footer class="slim-footer">
   <div class="container row">
-    <span>&copy; 2026 TakeoffAI &middot; ABN 97 395 522 316</span>
+    <span>&copy; 2027 TakeoffAI &middot; ABN 97 395 522 316</span>
     <div class="links">
       <a href="mailto:info@takeoffai.com.au">info@takeoffai.com.au</a>
       <a href="/privacy">Privacy</a>
@@ -182,7 +182,7 @@ var BOOKING_URL = '/demo';
         el = document.createElement('video'); el.controls = true; el.playsInline = true; el.preload = 'metadata';
       } else {
         el = document.createElement('iframe'); el.allow = 'autoplay; fullscreen; picture-in-picture'; el.allowFullscreen = true;
-        el.title = 'TakeoffAI 2-minute demo';
+        el.title = 'TakeoffAI 4-minute walkthrough';
       }
       el.src = DEMO_VIDEO_URL;
       box.innerHTML = ''; box.appendChild(el);
