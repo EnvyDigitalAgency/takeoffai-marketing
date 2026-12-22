@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Electrical take-offs in minutes, not nights | TakeoffAI</title>
-<meta name="description" content="Count lights, power, circuits and legends straight off your PDF drawings, with every item marked on the plan. Watch the 2-minute demo, then start with your free account. No card needed.">
+<meta name="description" content="Count lights, power, circuits and legends straight off your PDF drawings, with every item marked on the plan. Watch the 4-minute walkthrough, then start with your free account. No card needed.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,7 +115,7 @@
         <div class="opt-card">
           <form id="opt-form" novalidate>
             <h2>See it on a real plan</h2>
-            <p class="sub">Two-minute demo, then start with your free account &mdash; no card needed.</p>
+            <p class="sub">4-minute walkthrough, then start with your free account &mdash; no card needed.</p>
             <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
             <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
             <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -149,7 +149,7 @@
       <div>
         <h2>Every count is marked on your drawing.</h2>
         <p>Lights, power points and switches are counted sheet by sheet and marked where they sit on the plan. Check it, fix anything it got wrong, then export.</p>
-        <a href="#opt-form" class="btn btn-dark btn-lg" id="see-cta">Watch the 2-minute demo</a>
+        <a href="#opt-form" class="btn btn-dark btn-lg" id="see-cta">Watch the 4-minute walkthrough</a>
       </div>
       <div class="see-shot">
         <video id="see-video" autoplay muted loop playsinline preload="metadata" poster="/assets/review-loop-marked.jpg" width="900" height="1600" aria-label="The TakeoffAI review screen: symbols counted and marked on a drawing, then the sheet confirmed and exported">
@@ -183,7 +183,7 @@
     var sv = document.getElementById('see-video');
     sv.addEventListener('timeupdate', function () { if (sv.currentTime >= 6.6) sv.currentTime = 0; });
   } catch (x) {}
-  // "Watch the 2-minute demo" further down: back up to the form
+  // "Watch the 4-minute walkthrough" further down: back up to the form
   document.getElementById('see-cta').addEventListener('click', function (e) {
     e.preventDefault();
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
